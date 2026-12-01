@@ -1,9 +1,9 @@
-# Chithi
+# Chitthi
 Somethings are easier to write than say
 
-# Chithi – Personal Letter Writing App
+# Chitthi – Personal Letter Writing App
 
-Chithi is a web-based personal letter-writing application that allows users to register, log in, write letters, and manage their saved letters.
+Chitthi is a web-based personal letter-writing application that allows users to register, log in, write letters, and manage their saved letters.
 
 The application is built with a modern web stack and containerized using Podman Compose.
 
@@ -44,19 +44,19 @@ The application consists of three services:
                               |
                               |
                           SQLite DB
-                       /data/chithi.db
+                       /data/chitthi.db
 ```
 
 ## 3. Project Structure
 
 ```text
-chithi/
+chitthi/
 ├── backend/
 │   ├── main.py
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── data/
-│       └── chithi.db
+│       └── chitthi.db
 │
 ├── frontend/
 │   ├── Dockerfile
@@ -92,7 +92,7 @@ Clone the repository and navigate to the project directory:
 
 ```bash
 git clone <repository-url>
-cd chithi
+cd chitthi
 ```
 
 Build and start the services:
@@ -137,12 +137,12 @@ The current backend provides the following REST API endpoints:
 
 ## 6. Persistent Database Storage
 
-Chithi uses SQLite for data storage.
+Chitthi uses SQLite for data storage.
 
 The database path inside the backend container is:
 
 ```text
-/data/chithi.db
+/data/chitthi.db
 ```
 
 The database is persisted on the host through a bind mount:
@@ -160,7 +160,7 @@ Create a backup using:
 
 ```bash
 mkdir -p backups
-cp backend/data/chithi.db backups/chithi-backup.db
+cp backend/data/chitthi.db backups/chitthi-backup.db
 ```
 
 ## 7. Health Checks and Container Management
@@ -182,16 +182,16 @@ Expected response:
 Test the endpoint from inside the backend container:
 
 ```bash
-podman exec chithi-backend python -c \
+podman exec chitthi-backend python -c \
 "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
 ```
 
 Inspect container logs:
 
 ```bash
-podman logs chithi-backend
-podman logs chithi-frontend
-podman logs chithi-caddy
+podman logs chitthi-backend
+podman logs chitthi-frontend
+podman logs chitthi-caddy
 ```
 
 Inspect container status:
@@ -247,6 +247,6 @@ Planned improvements include:
 
 ---
 
-**Project:** Chithi  
+**Project:** Chitthi  
 **Purpose:** Full-stack application and DevOps portfolio project  
 **Container Runtime:** Podman
