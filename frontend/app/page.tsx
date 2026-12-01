@@ -1,10 +1,14 @@
 
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 type Letter = {
   id: number;
@@ -23,9 +27,7 @@ type User = {
 };
 
 export default function Home() {
-  // -----------------------------------------------
   // AUTHENTICATION STATE
-  // -----------------------------------------------
 
   const [user, setUser] = useState<User | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -35,9 +37,7 @@ export default function Home() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [authMessage, setAuthMessage] = useState("");
 
-  // -----------------------------------------------
   // LETTER EDITOR STATE
-  // -----------------------------------------------
 
   const [sender, setSender] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -50,28 +50,61 @@ export default function Home() {
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [displayDate, setDisplayDate] = useState("");
 
-  // -----------------------------------------------
-  // INITIAL PAGE LOAD
-  // -----------------------------------------------
+  // DATE STATE
+  // Initialize after mounting to avoid Next.js prerender errors.
+
+  const [displayDate, setDisplayDate] = useState("");
 
   useEffect(() => {
     setDisplayDate(
       new Date().toLocaleDateString("en-US", {
         month: "long",
         year: "numeric",
+        timeZone: "UTC",
       })
     );
-
-    checkSession();
   }, []);
 
-  // -----------------------------------------------
-  // CHECK WHETHER THE USER IS LOGGED IN
-  // -----------------------------------------------
+  // CLEAR THE EDITOR
 
-  async function checkSession() {
+  function clearEditor() {
+    setSender("");
+    setRecipient("");
+    setRelationship("");
+    setContent("");
+    setActiveLetter(null);
+  }
+
+  // LOAD THE CURRENT USER'S LETTERS
+
+  const loadLetters = useCallback(async () => {
+    try {
+      const response = await fetch(`${API}/letters`, {
+        credentials: "include",
+      });
+
+      if (response.status === 401) {
+        setUser(null);
+        setLetters([]);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Could not load letters.");
+      }
+
+      const data: Letter[] = await response.json();
+      setLetters(data);
+    } catch (error) {
+      console.error("Error loading letters:", error);
+      setMessage("Could not load your saved letters.");
+    }
+  }, []);
+
+  // CHECK WHETHER THE USER IS LOGGED IN
+
+  const checkSession = useCallback(async () => {
     try {
       const response = await fetch(`${API}/me`, {
         credentials: "include",
@@ -93,11 +126,19 @@ export default function Home() {
     } finally {
       setCheckingSession(false);
     }
-  }
+  }, [loadLetters]);
 
-  // -----------------------------------------------
+  // INITIAL PAGE LOAD
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void checkSession();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [checkSession]);
+
   // REGISTER A NEW ACCOUNT
-  // -----------------------------------------------
 
   async function registerAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,10 +153,7 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await response.json();
@@ -126,9 +164,7 @@ export default function Home() {
 
       setAuthMode("login");
       setPassword("");
-      setAuthMessage(
-        "Your account has been created. Please sign in."
-      );
+      setAuthMessage("Your account has been created. Please sign in.");
     } catch (error) {
       setAuthMessage(
         error instanceof Error
@@ -140,9 +176,7 @@ export default function Home() {
     }
   }
 
-  // -----------------------------------------------
   // LOG IN
-  // -----------------------------------------------
 
   async function loginAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -157,10 +191,7 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await response.json();
@@ -169,8 +200,6 @@ export default function Home() {
         throw new Error(data.detail || "Login failed.");
       }
 
-      // The backend sets the HTTP-only session cookie.
-      // We retrieve the authenticated user from /me.
       const userResponse = await fetch(`${API}/me`, {
         credentials: "include",
       });
@@ -189,18 +218,14 @@ export default function Home() {
       await loadLetters();
     } catch (error) {
       setAuthMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to log in."
+        error instanceof Error ? error.message : "Unable to log in."
       );
     } finally {
       setAuthLoading(false);
     }
   }
 
-  // -----------------------------------------------
   // LOG OUT
-  // -----------------------------------------------
 
   async function logout() {
     try {
@@ -227,38 +252,7 @@ export default function Home() {
     }
   }
 
-  // -----------------------------------------------
-  // LOAD THE CURRENT USER'S LETTERS
-  // -----------------------------------------------
-
-  async function loadLetters() {
-    try {
-      const response = await fetch(`${API}/letters`, {
-        credentials: "include",
-      });
-
-      if (response.status === 401) {
-        setUser(null);
-        setLetters([]);
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error("Could not load letters.");
-      }
-
-      const data: Letter[] = await response.json();
-
-      setLetters(data);
-    } catch (error) {
-      console.error("Error loading letters:", error);
-      setMessage("Could not load your saved letters.");
-    }
-  }
-
-  // -----------------------------------------------
   // SAVE A LETTER
-  // -----------------------------------------------
 
   async function saveLetter() {
     if (
@@ -315,9 +309,7 @@ export default function Home() {
     }
   }
 
-  // -----------------------------------------------
   // DELETE A LETTER
-  // -----------------------------------------------
 
   async function deleteLetter(id: number) {
     const confirmed = window.confirm(
@@ -346,7 +338,6 @@ export default function Home() {
       }
 
       setMessage("Letter deleted.");
-
       await loadLetters();
     } catch (error) {
       setMessage(
@@ -357,9 +348,7 @@ export default function Home() {
     }
   }
 
-  // -----------------------------------------------
   // OPEN A SAVED LETTER IN THE EDITOR
-  // -----------------------------------------------
 
   function openLetter(letter: Letter) {
     setSender(letter.sender_name);
@@ -369,24 +358,15 @@ export default function Home() {
     setActiveLetter(letter.id);
 
     setMessage("You are viewing a saved letter.");
-    window.location.hash = "write";
+
+    window.history.replaceState(null, "", "#write");
+
+    document.getElementById("write")?.scrollIntoView({
+      behavior: "smooth",
+    });
   }
 
-  // -----------------------------------------------
-  // CLEAR THE EDITOR
-  // -----------------------------------------------
-
-  function clearEditor() {
-    setSender("");
-    setRecipient("");
-    setRelationship("");
-    setContent("");
-    setActiveLetter(null);
-  }
-
-  // -----------------------------------------------
-  // FORMAT DATABASE DATE WITHOUT new Date()
-  // -----------------------------------------------
+  // FORMAT DATABASE DATE
 
   function formatStoredDate(value: string) {
     if (!value) return "";
@@ -411,7 +391,9 @@ export default function Home() {
       !Number.isInteger(monthIndex) ||
       monthIndex < 0 ||
       monthIndex > 11 ||
-      !Number.isInteger(dayNumber)
+      !Number.isInteger(dayNumber) ||
+      dayNumber < 1 ||
+      dayNumber > 31
     ) {
       return "";
     }
@@ -419,9 +401,7 @@ export default function Home() {
     return `${monthNames[monthIndex]} ${dayNumber}, ${year}`;
   }
 
-  // -----------------------------------------------
   // LOADING SCREEN
-  // -----------------------------------------------
 
   if (checkingSession) {
     return (
@@ -447,9 +427,7 @@ export default function Home() {
     );
   }
 
-  // -----------------------------------------------
   // LOGIN AND REGISTRATION SCREEN
-  // -----------------------------------------------
 
   if (!user) {
     return (
@@ -528,9 +506,7 @@ export default function Home() {
 
           <form
             onSubmit={
-              authMode === "login"
-                ? loginAccount
-                : registerAccount
+              authMode === "login" ? loginAccount : registerAccount
             }
           >
             <label
@@ -695,9 +671,7 @@ export default function Home() {
     );
   }
 
-  // -----------------------------------------------
   // AUTHENTICATED CHITHI APPLICATION
-  // -----------------------------------------------
 
   return (
     <main className="site-shell">
@@ -777,7 +751,7 @@ export default function Home() {
       <section className="editor-section" id="write">
         <div className="section-heading">
           <p className="eyebrow">YOUR SPACE TO WRITE</p>
-          <h2>Let's put it into words.</h2>
+          <h2>Let&apos;s put it into words.</h2>
           <p>
             There is no perfect way to begin. Just start
             wherever your heart takes you.
@@ -959,7 +933,7 @@ export default function Home() {
             </div>
 
             <p className="preview-note">
-              Take your time. Your letter doesn't have to be perfect.
+              Take your time. Your letter doesn&apos;t have to be perfect.
             </p>
           </div>
         </div>
@@ -973,7 +947,7 @@ export default function Home() {
           <h2>Words worth keeping.</h2>
           <p>
             Your saved letters are waiting here whenever
-            you're ready.
+            you&apos;re ready.
           </p>
         </div>
 
@@ -1039,9 +1013,7 @@ export default function Home() {
   );
 }
 
-// -----------------------------------------------
 // SHARED LOGIN INPUT STYLE
-// -----------------------------------------------
 
 const authInputStyle: React.CSSProperties = {
   width: "100%",
