@@ -2,3 +2,7 @@ fastapi
 uvicorn[standard]
 pwdlib[argon2]
 email-validator
+
+# Testing
+pytest
+httpx
