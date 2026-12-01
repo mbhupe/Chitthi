@@ -1,0 +1,60 @@
+
+services:
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: chithi-backend
+
+    environment:
+      APP_ENV: development
+      FRONTEND_ORIGIN: http://localhost:8080
+      CHITHI_DATABASE: /data/chithi.db
+
+    volumes:
+      - ./backend/data:/data
+
+    restart: unless-stopped
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+      args:
+        NEXT_PUBLIC_API_URL: /api
+
+    container_name: chithi-frontend
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
+
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+
+    container_name: chithi-caddy
+
+    ports:
+      - "8080:80"
+
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    depends_on:
+      - frontend
+      - backend
+
+    restart: unless-stopped
+
+
+volumes:
+  caddy_data:
+  caddy_config:

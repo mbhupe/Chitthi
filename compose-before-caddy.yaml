@@ -1,0 +1,41 @@
+
+services:
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: chithi-backend
+
+    environment:
+      APP_ENV: development
+      FRONTEND_ORIGIN: http://localhost:3000
+      CHITHI_DATABASE: /data/chithi.db
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./backend/data:/data
+
+    restart: unless-stopped
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+
+    container_name: chithi-frontend
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
+
