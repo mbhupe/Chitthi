@@ -7,11 +7,14 @@ import {
   it,
   vi,
 } from "vitest";
+
 import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
+
 import Home from "../app/page";
 
 describe("Chithi authentication", () => {
@@ -24,6 +27,7 @@ describe("Chithi authentication", () => {
     vi.restoreAllMocks();
   });
 
+  // Test 1: Login form renders correctly.
   it("displays the login form", async () => {
     const fetchMock = vi.mocked(fetch);
 
@@ -54,6 +58,7 @@ describe("Chithi authentication", () => {
     ).toBeInTheDocument();
   });
 
+  // Test 2: Switch from login to registration.
   it("switches to registration mode", async () => {
     const fetchMock = vi.mocked(fetch);
 
@@ -88,13 +93,13 @@ describe("Chithi authentication", () => {
     ).toBeInTheDocument();
   });
 
+  // Test 3: Successful registration.
   it("submits a registration request successfully", async () => {
     const fetchMock = vi.mocked(fetch);
 
     fetchMock.mockImplementation(async (input) => {
       const url = String(input);
 
-      // Initial session check: user is not logged in.
       if (url.endsWith("/me")) {
         return {
           ok: false,
@@ -105,7 +110,6 @@ describe("Chithi authentication", () => {
         } as Response;
       }
 
-      // Registration request succeeds.
       if (url.endsWith("/register")) {
         return {
           ok: true,
@@ -125,14 +129,12 @@ describe("Chithi authentication", () => {
       name: "Welcome back.",
     });
 
-    // Switch to registration.
     fireEvent.click(
       screen.getByRole("button", {
         name: "Create an account",
       })
     );
 
-    // Enter registration details.
     fireEvent.change(
       screen.getByLabelText("Email address"),
       {
@@ -147,21 +149,18 @@ describe("Chithi authentication", () => {
       }
     );
 
-    // Submit registration.
     fireEvent.click(
       screen.getByRole("button", {
         name: "Create my account",
       })
     );
 
-    // Verify success message.
     expect(
       await screen.findByText(
         "Your account has been created. Please sign in."
       )
     ).toBeInTheDocument();
 
-    // Verify the registration API request.
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/register"),
       expect.objectContaining({
@@ -176,5 +175,168 @@ describe("Chithi authentication", () => {
         }),
       })
     );
+  });
+
+  // Test 4: Successful login.
+  it("logs in successfully", async () => {
+    const fetchMock = vi.mocked(fetch);
+    let meRequests = 0;
+
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+
+      if (url.endsWith("/me")) {
+        meRequests++;
+
+        // First request: initial session check.
+        if (meRequests === 1) {
+          return {
+            ok: false,
+            status: 401,
+            json: async () => ({
+              detail: "Not authenticated",
+            }),
+          } as Response;
+        }
+
+        // Second request: verify successful login.
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 1,
+            email: "test@example.com",
+          }),
+        } as Response;
+      }
+
+      if (url.endsWith("/login")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            detail: "Login successful",
+          }),
+        } as Response;
+      }
+
+      if (url.endsWith("/letters")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [],
+        } as Response;
+      }
+
+      throw new Error(`Unexpected API request: ${url}`);
+    });
+
+    render(<Home />);
+
+    await screen.findByRole("heading", {
+      name: "Welcome back.",
+    });
+
+    fireEvent.change(
+      screen.getByLabelText("Email address"),
+      {
+        target: { value: "test@example.com" },
+      }
+    );
+
+    fireEvent.change(
+      screen.getByLabelText("Password"),
+      {
+        target: { value: "SecurePassword123!" },
+      }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Sign in",
+      })
+    );
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/login"),
+        expect.objectContaining({
+          method: "POST",
+          credentials: "include",
+        })
+      );
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("/letters"),
+        expect.objectContaining({
+          credentials: "include",
+        })
+      );
+    });
+
+    expect(meRequests).toBe(2);
+  });
+
+  // Test 5: Failed login.
+  it("displays an error when login fails", async () => {
+    const fetchMock = vi.mocked(fetch);
+
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+
+      if (url.endsWith("/me")) {
+        return {
+          ok: false,
+          status: 401,
+          json: async () => ({
+            detail: "Not authenticated",
+          }),
+        } as Response;
+      }
+
+      if (url.endsWith("/login")) {
+        return {
+          ok: false,
+          status: 401,
+          json: async () => ({
+            detail: "Incorrect email or password",
+          }),
+        } as Response;
+      }
+
+      throw new Error(`Unexpected API request: ${url}`);
+    });
+
+    render(<Home />);
+
+    await screen.findByRole("heading", {
+      name: "Welcome back.",
+    });
+
+    fireEvent.change(
+      screen.getByLabelText("Email address"),
+      {
+        target: { value: "test@example.com" },
+      }
+    );
+
+    fireEvent.change(
+      screen.getByLabelText("Password"),
+      {
+        target: { value: "WrongPassword123!" },
+      }
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Sign in",
+      })
+    );
+
+    expect(
+      await screen.findByText(
+        "Incorrect email or password"
+      )
+    ).toBeInTheDocument();
   });
 });
