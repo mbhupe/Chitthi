@@ -2,7 +2,7 @@
 
 *Some things are easier to write than say.*
 
-Chitthi is a full-stack web application for writing, saving, and managing personal letters. Users can register, log in, create letters, and manage their saved correspondence through a clean web interface.
+Chitthi is a full-stack web application for writing, saving, and managing personal letters. Users can register, log in, create letters, and manage their saved correspondence through a clean web interface. Look into https://github.com/mbhupe/Ansible-Chitthi-Deployment for Ansible deployment.
 
 The project combines modern web development with practical DevOps engineering, including containerization, automated testing, and continuous integration and delivery.
 
