@@ -102,8 +102,8 @@ jobs:
           file: ./frontend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}-frontend:latest
-            ghcr.io/${{ github.repository }}-frontend:${{ github.sha }}
+            ghcr.io/mbhupe/chitthi-frontend:latest
+            ghcr.io/mbhupe/chitthi-frontend:${{ github.sha }}
 
       - name: Build and push backend image
         uses: docker/build-push-action@v6
@@ -112,6 +112,6 @@ jobs:
           file: ./backend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}-backend:latest
-            ghcr.io/${{ github.repository }}-backend:${{ github.sha }}
+            ghcr.io/mbhupe/chitthi-backend:latest
+            ghcr.io/mbhupe/chitthi-backend:${{ github.sha }}
 
