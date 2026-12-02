@@ -64,7 +64,7 @@ jobs:
       - name: Build Next.js application
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: http://localhost:8000
+          NEXT_PUBLIC_API_URL: /api
         run: npm run build
 
   publish-amd64:
@@ -101,6 +101,8 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_API_URL=/api
           push: true
           tags: ghcr.io/mbhupe/chitthi-frontend:amd64-${{ github.sha }}
 
@@ -147,6 +149,8 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/arm64
+          build-args: |
+            NEXT_PUBLIC_API_URL=/api
           push: true
           tags: ghcr.io/mbhupe/chitthi-frontend:arm64-${{ github.sha }}
 
@@ -195,4 +199,3 @@ jobs:
             -t ghcr.io/mbhupe/chitthi-backend:latest \
             ghcr.io/mbhupe/chitthi-backend:amd64-${{ github.sha }} \
             ghcr.io/mbhupe/chitthi-backend:arm64-${{ github.sha }}
-
