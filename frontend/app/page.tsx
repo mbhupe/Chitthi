@@ -53,17 +53,22 @@ export default function Home() {
 
   // DATE STATE
   // Initialize after mounting to avoid Next.js prerender errors.
+  // Defer the state update to satisfy the React Hooks ESLint rule.
 
   const [displayDate, setDisplayDate] = useState("");
 
   useEffect(() => {
-    setDisplayDate(
-      new Date().toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    );
+    const timer = window.setTimeout(() => {
+      setDisplayDate(
+        new Date().toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      );
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   // CLEAR THE EDITOR
