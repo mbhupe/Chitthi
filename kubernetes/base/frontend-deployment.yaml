@@ -1,0 +1,48 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chithi-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chithi-frontend
+  template:
+    metadata:
+      labels:
+        app: chithi-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: localhost/chithi-frontend:k8s
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 3000
+
+          # CPU and memory allocation
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Check whether the frontend is ready
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          # Restart if the frontend becomes unhealthy
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+

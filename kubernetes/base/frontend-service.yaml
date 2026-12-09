@@ -1,0 +1,13 @@
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: chithi-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: chithi-frontend
+  ports:
+    - port: 3000
+      targetPort: 3000
+

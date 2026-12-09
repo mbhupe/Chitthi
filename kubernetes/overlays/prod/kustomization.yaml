@@ -1,0 +1,19 @@
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: chithi-production
+
+resources:
+  - ../../base
+  - backend-pvc.yaml
+
+patches:
+  - path: replica-patch.yaml
+  - path: backend-patch.yaml
+
+configMapGenerator:
+  - name: caddy-config
+    files:
+      - Caddyfile
+

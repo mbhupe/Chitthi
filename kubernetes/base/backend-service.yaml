@@ -1,0 +1,18 @@
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: chithi-backend
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: chithi-backend
+
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+

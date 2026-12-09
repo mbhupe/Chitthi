@@ -1,0 +1,17 @@
+
+# Local Kubernetes configuration
+*.local.yaml
+*.local.yml
+
+# Secrets and credentials
+secrets/
+*.secret.yaml
+*.secret.yml
+
+# Generated files
+*.tmp
+*.bak
+
+# Local cluster data
+.kube/
+

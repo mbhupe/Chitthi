@@ -1,0 +1,16 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chithi-backend
+spec:
+  template:
+    spec:
+      containers:
+        - name: backend
+          env:
+            - name: APP_ENV
+              value: "production"
+            - name: FRONTEND_ORIGIN
+              value: "https://chithi.example.com"
+

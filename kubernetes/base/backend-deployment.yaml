@@ -1,0 +1,66 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chithi-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chithi-backend
+  template:
+    metadata:
+      labels:
+        app: chithi-backend
+    spec:
+      containers:
+        - name: backend
+          image: docker.io/library/chitthi-backend:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+          env:
+            - name: APP_ENV
+              value: "development"
+            - name: FRONTEND_ORIGIN
+              value: "http://localhost:8080"
+            - name: CHITHI_DATABASE
+              value: "/app/data/chithi.db"
+
+          # CPU and memory allocation
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Check whether the backend is ready to receive traffic
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          # Restart the container if the backend becomes unhealthy
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+          # Persistent database storage
+          volumeMounts:
+            - name: chithi-storage
+              mountPath: /app/data
+
+      volumes:
+        - name: chithi-storage
+          persistentVolumeClaim:
+            claimName: chithi-data
+
