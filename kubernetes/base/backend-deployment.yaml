@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: docker.io/library/chitthi-backend:latest
+          image: ghcr.io/mbhupe/chitthi-backend:latest
           imagePullPolicy: IfNotPresent
 
           ports:

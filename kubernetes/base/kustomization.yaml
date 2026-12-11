@@ -4,7 +4,15 @@ kind: Kustomization
 resources:
   - backend-deployment.yaml
   - backend-service.yaml
+  - backend-pvc.yaml
   - frontend-deployment.yaml
   - frontend-service.yaml
   - caddy-deployment.yaml
   - caddy-service.yaml
+
+configMapGenerator:
+  - name: caddy-config
+    files:
+      - Caddyfile=Caddyfile
+    options:
+      disableNameSuffixHash: true

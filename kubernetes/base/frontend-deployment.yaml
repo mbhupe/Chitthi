@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: localhost/chithi-frontend:k8s
+          image: ghcr.io/mbhupe/chitthi-frontend:latest
           imagePullPolicy: IfNotPresent
 
           ports:
