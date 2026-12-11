@@ -64,7 +64,7 @@ jobs:
       - name: Build Next.js application
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: /api
+          NEXT_PUBLIC_API_URL: https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
         run: npm run build
 
   publish-amd64:
@@ -102,7 +102,7 @@ jobs:
           file: ./frontend/Dockerfile
           platforms: linux/amd64
           build-args: |
-            NEXT_PUBLIC_API_URL=/api
+            NEXT_PUBLIC_API_URL=https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
           push: true
           tags: ghcr.io/mbhupe/chitthi-frontend:amd64-${{ github.sha }}
 
@@ -150,7 +150,7 @@ jobs:
           file: ./frontend/Dockerfile
           platforms: linux/arm64
           build-args: |
-            NEXT_PUBLIC_API_URL=/api
+            NEXT_PUBLIC_API_URL=https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
           push: true
           tags: ghcr.io/mbhupe/chitthi-frontend:arm64-${{ github.sha }}
 
