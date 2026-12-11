@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  REGISTRY: ghcr.io/mbhupe
+  OPENSHIFT_API_URL: https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
+
 jobs:
   backend-tests:
     name: Backend Tests
@@ -64,7 +68,7 @@ jobs:
       - name: Build Next.js application
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
+          NEXT_PUBLIC_API_URL: ${{ env.OPENSHIFT_API_URL }}
         run: npm run build
 
   publish-amd64:
@@ -95,16 +99,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push AMD64 frontend
+      - name: Build and push AMD64 OpenShift frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/amd64
           build-args: |
-            NEXT_PUBLIC_API_URL=https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
+            NEXT_PUBLIC_API_URL=${{ env.OPENSHIFT_API_URL }}
           push: true
-          tags: ghcr.io/mbhupe/chitthi-frontend:amd64-${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/chitthi-frontend:amd64-${{ github.sha }}
+
+      - name: Build and push AMD64 KIND frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_API_URL=/api
+          push: true
+          tags: ${{ env.REGISTRY }}/chitthi-frontend:kind-amd64-${{ github.sha }}
 
       - name: Build and push AMD64 backend
         uses: docker/build-push-action@v6
@@ -113,7 +128,7 @@ jobs:
           file: ./backend/Dockerfile
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/mbhupe/chitthi-backend:amd64-${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/chitthi-backend:amd64-${{ github.sha }}
 
   publish-arm64:
     name: Build ARM64 Images
@@ -143,16 +158,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push ARM64 frontend
+      - name: Build and push ARM64 OpenShift frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/arm64
           build-args: |
-            NEXT_PUBLIC_API_URL=https://route-chitthi-backend-bprakash503-dev.apps.rm2.thpm.p1.openshiftapps.com
+            NEXT_PUBLIC_API_URL=${{ env.OPENSHIFT_API_URL }}
           push: true
-          tags: ghcr.io/mbhupe/chitthi-frontend:arm64-${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/chitthi-frontend:arm64-${{ github.sha }}
+
+      - name: Build and push ARM64 KIND frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          platforms: linux/arm64
+          build-args: |
+            NEXT_PUBLIC_API_URL=/api
+          push: true
+          tags: ${{ env.REGISTRY }}/chitthi-frontend:kind-arm64-${{ github.sha }}
 
       - name: Build and push ARM64 backend
         uses: docker/build-push-action@v6
@@ -161,7 +187,7 @@ jobs:
           file: ./backend/Dockerfile
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/mbhupe/chitthi-backend:arm64-${{ github.sha }}
+          tags: ${{ env.REGISTRY }}/chitthi-backend:arm64-${{ github.sha }}
 
   publish-multiarch:
     name: Publish Multi-Architecture Images
@@ -186,16 +212,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create frontend multi-platform manifest
+      - name: Create OpenShift frontend manifest
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/mbhupe/chitthi-frontend:latest \
-            ghcr.io/mbhupe/chitthi-frontend:amd64-${{ github.sha }} \
-            ghcr.io/mbhupe/chitthi-frontend:arm64-${{ github.sha }}
+            -t ${{ env.REGISTRY }}/chitthi-frontend:latest \
+            ${{ env.REGISTRY }}/chitthi-frontend:amd64-${{ github.sha }} \
+            ${{ env.REGISTRY }}/chitthi-frontend:arm64-${{ github.sha }}
+
+      - name: Create KIND frontend manifest
+        run: |
+          docker buildx imagetools create \
+            -t ${{ env.REGISTRY }}/chitthi-frontend:kind \
+            ${{ env.REGISTRY }}/chitthi-frontend:kind-amd64-${{ github.sha }} \
+            ${{ env.REGISTRY }}/chitthi-frontend:kind-arm64-${{ github.sha }}
 
       - name: Create backend multi-platform manifest
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/mbhupe/chitthi-backend:latest \
-            ghcr.io/mbhupe/chitthi-backend:amd64-${{ github.sha }} \
-            ghcr.io/mbhupe/chitthi-backend:arm64-${{ github.sha }}
+            -t ${{ env.REGISTRY }}/chitthi-backend:latest \
+            ${{ env.REGISTRY }}/chitthi-backend:amd64-${{ github.sha }} \
+            ${{ env.REGISTRY }}/chitthi-backend:arm64-${{ github.sha }}
+
