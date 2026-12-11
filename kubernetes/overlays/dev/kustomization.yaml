@@ -8,3 +8,6 @@ resources:
 
 patches:
   - path: replica-patch.yaml
+images:
+  - name: ghcr.io/mbhupe/chitthi-frontend
+    newTag: kind
